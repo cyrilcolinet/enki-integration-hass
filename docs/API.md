@@ -341,6 +341,9 @@ Gateway key: `ENKI_HEATING_CONTROLLER_API_KEY`. Headers: `Authorization`, `X-Gat
 |--------|------|-------|
 | POST | `nodes/{nodeId}/policies` | `{"capabilityId": "change_water_heater_mode", "value": "CLEAN"}` → `204`, empty body |
 | GET | `override-commands/infos?capabilityIds=…&homeId=…&nodeId=…` | the app reads it before opening the mode sheet; not used |
+| GET | `nodes/{nodeId}/policies/current` | radiator's active policy: `{"type": "MANUAL" \| "FROST_PROTECTION" \| "INDIVIDUAL_SCHEDULE" \| "COLLECTIVE_SCHEDULE", "state": …}` |
+| GET | `nodes/{nodeId}/policies` | the policies a radiator offers, `{"policies": [{"type", "enabled", "current", "configuration"}]}`; `INDIVIDUAL_SCHEDULE` carries `configuration.scheduleId` |
+| POST | `nodes/{nodeId}/policies` | radiator setpoint outside a schedule: `{"type": "MANUAL", "capabilityId": "change_thermostat_target_temperature", "value": 19.5}` |
 
 Every mode the app's sheet offers goes through the same route, only `value` changing (captured from app 2.27.0
 on an AD-HEWH3-1, [#285](https://github.com/cyrilcolinet/enki-integration-hass/issues/285)).
@@ -353,6 +356,15 @@ What the heater does with it, seen on that unit:
   integration had set 40 °C.
 - Writing a setpoint does not change the mode.
 - `check-water-heater-mode` followed a write 1.5 to 4 minutes later.
+
+### Radiator setpoints and the active policy
+
+A thermostat setpoint goes through a command-override `DEROGATION` (see above), which only
+overrides a **running schedule**. On a radiator whose policy is `MANUAL`, the derogation is
+answered 2xx and changes nothing (seen on a Noirot radiator). The setpoint is then written as a
+`MANUAL` policy carrying the value, which is what the app does. `async_set_thermostat_target_temperature`
+reads `policies/current` first and picks the route; an unknown or unreadable policy keeps the
+derogation.
 
 ## Consumption (api-enki-consumption-prod)
 

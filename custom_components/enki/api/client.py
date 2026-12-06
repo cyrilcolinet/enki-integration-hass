@@ -34,6 +34,7 @@ from ..domain.security import (
 from ..domain.videophone import parse_videophone_events, parse_videophone_state
 from ..exceptions import EnkiApiNotFoundError, EnkiConnectionError
 from ..lib.bff import parse_bff_power
+from ..lib.command_override import POLICY_MANUAL
 from ..lib.conversion import (
     direction_to_enki_rotation,
     enki_rotation_to_direction,
@@ -1195,8 +1196,20 @@ class EnkiAPI:
 
         Enki APK 2.25.1 uses command-override (DEROGATION) rather than a direct
         thermostat-prod POST for this capability, see issue #48.
+
+        A DEROGATION only overrides a running schedule: a radiator in MANUAL
+        answers 2xx and keeps its setpoint (seen on a Noirot). There the app
+        writes a MANUAL policy carrying the new value, so do the same.
         """
         http = await self._get_http()
+        try:
+            policy = await http.get_current_policy(home_id, node_id)
+        except (EnkiConnectionError, aiohttp.ClientError, TimeoutError) as err:
+            LOGGER.debug("Current policy unreadable for node %s: %s", node_id, err)
+            policy = {}
+        if policy.get("type") == POLICY_MANUAL:
+            await http.post_manual_setpoint_policy(home_id, node_id, temperature)
+            return
         try:
             await http.create_thermostat_setpoint_override(home_id, node_id, temperature)
         except EnkiConnectionError as err:
