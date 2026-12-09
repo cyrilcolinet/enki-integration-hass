@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.39.0](https://github.com/cyrilcolinet/enki-integration-hass/compare/v1.38.0...v1.39.0) (2026-12-09)
+
+
+### Features
+
+* **scope:** surface the Bestherm Lucca 2 thermostat ([42c3db3](https://github.com/cyrilcolinet/enki-integration-hass/commit/42c3db31dfe487eaa06ef2777a8d9ec938c995bd)), closes [#393](https://github.com/cyrilcolinet/enki-integration-hass/issues/393)
+
+
+### Bug Fixes
+
+* **climate:** use native temperature properties ([9c7ca4e](https://github.com/cyrilcolinet/enki-integration-hass/commit/9c7ca4e175d2875e8fe8c2641c2f717ef05a7100))
+
 ## [1.38.0](https://github.com/cyrilcolinet/enki-integration-hass/compare/v1.37.1...v1.38.0) (2026-11-18)
 
 
