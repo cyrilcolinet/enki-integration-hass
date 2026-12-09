@@ -323,7 +323,7 @@ Reads are best-effort (404 skipped) and driven by referentiel capabilities, not 
 | ✅ Stable | Dry-contact gate / garage receiver (Lexman 83424576) since v1.6.17 |
 | ✅ Stable | Water-heater relay, Evology 2-channel module, Evology multisensor |
 | ✅ Stable | Cameras (event snapshot; live video on the solar camera only) and covers |
-| ✅ Stable | Enki alarm: arm away / home / night and disarm, only the modes configured in the app |
+| 🔬 Beta | Enki alarm: arm away / home / night and disarm, only the modes configured in the app; not yet validated on a real installation ([#218](https://github.com/cyrilcolinet/enki-integration-hass/issues/218)) |
 | 🔬 Beta | Lexman water leak, scenarios and the video doorbell: feedback welcome |
 | 🔬 Beta | Thermostat config knobs (offset, child-lock, preheating): decoded, real-hardware validation welcome |
 | 🔬 Beta | ACOVA radiators: discovered and driven through the shared heating API (towel rail reported in [#190](https://github.com/cyrilcolinet/enki-integration-hass/issues/190)) |
