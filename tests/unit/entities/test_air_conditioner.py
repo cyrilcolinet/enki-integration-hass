@@ -52,8 +52,8 @@ def test_the_reported_state_becomes_the_entity() -> None:
 
     assert entity.hvac_mode == HVACMode.COOL
     assert entity.fan_mode == "auto"
-    assert entity.target_temperature == 24.0
-    assert entity.current_temperature == 25.0
+    assert entity.native_target_temperature == 24.0
+    assert entity.native_current_temperature == 25.0
 
 
 def test_a_unit_that_is_off_reads_off_whatever_its_mode() -> None:
