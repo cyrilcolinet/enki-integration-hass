@@ -45,6 +45,12 @@ _SENSITIVE_STATE_KEYS = frozenset(
 # Integration state keys safe to export in telemetry (no account/home/node ids).
 _POLL_STATE_EXPORT_KEYS = frozenset(
     {
+        # Node connection type and pairing state: a BLUETOOTH node is driven
+        # locally by the app, never through the cloud, so the lighting/power
+        # services hold no state and reject our reads and writes. Without these
+        # in the diagnostics, BT-paired and gateway-paired look identical (#337).
+        "type",
+        "pairingState",
         "fan_speed",
         "airflow_mode",
         "airflow_rotation",

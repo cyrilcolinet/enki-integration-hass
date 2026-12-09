@@ -22,6 +22,21 @@ def test_sanitize_poll_state_strips_identifiers() -> None:
     }
 
 
+def test_sanitize_poll_state_keeps_node_connection_type() -> None:
+    raw = {
+        "node_id": "secret-node",
+        "type": "BLUETOOTH",
+        "pairingState": "PAIRING_DONE",
+        "macAddress": "AA:BB:CC:DD:EE:FF",
+        "brightness": 0.5,
+    }
+    assert sanitize_poll_state(raw) == {
+        "type": "BLUETOOTH",
+        "pairingState": "PAIRING_DONE",
+        "brightness": 0.5,
+    }
+
+
 def test_sanitize_poll_state_redacts_endpoint_payload() -> None:
     raw = {
         "electrical_endpoints": [
