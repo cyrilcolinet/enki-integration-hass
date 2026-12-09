@@ -24,6 +24,8 @@ def test_native_enki_device_types_without_manufacturer() -> None:
     assert device_in_enki_scope(manufacturer=None, device_type="ceiling_fans") is True
     assert device_in_enki_scope(manufacturer=None, device_type="inverters") is True
     assert device_in_enki_scope(manufacturer=None, device_type="access_and_motorizations") is True
+    # Bestherm Lucca 2: Enki-catalogue radiator served with a null manufacturer (#393).
+    assert device_in_enki_scope(manufacturer=None, device_type="heaters_and_pilot_wires") is True
 
 
 def test_essentielb_is_in_the_enki_ecosystem() -> None:

@@ -45,11 +45,16 @@ _ENKI_ECOSYSTEM_MANUFACTURERS = frozenset(
 # this profile when it is wired to a water heater, and the referentiel then serves it with an
 # empty manufacturer. It is native Enki (dedicated api-enki-boiler-system-prod service), not
 # third-party Zigbee, see EnkiCapabilityProfile.is_boiler_switch.
+# `heaters_and_pilot_wires` is the same case: Enki-catalogue radiators (e.g. the
+# Bestherm Lucca 2) whose referentiel carries no manufacturer. Third-party Zigbee
+# always reports one, so a null manufacturer here is a native unit, not a stray
+# TRV (#393).
 _ENKI_NATIVE_DEVICE_TYPES = frozenset(
     {
         "access_and_motorizations",
         "boiler",
         "ceiling_fans",
+        "heaters_and_pilot_wires",
         "inverters",
     }
 )

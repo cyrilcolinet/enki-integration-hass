@@ -15,7 +15,7 @@ from ..const import DEVICE_TYPE_LIGHTS, LOGGER
 from ..domain.airco import build_airconditioner_payload, parse_airconditioner_state
 from ..domain.camera_events import parse_camera_events
 from ..domain.camera_settings import parse_camera_status
-from ..domain.capabilities import EnkiCapabilityProfile
+from ..domain.capabilities import EnkiCapabilityProfile, seed_catalogue_capabilities
 from ..domain.energy_history import MONTHLY, parse_energy_history
 from ..domain.models import EnkiDevice, EnkiDiscoveryRecord, EnkiScenario
 from ..domain.profile import (
@@ -379,13 +379,16 @@ class EnkiAPI:
         node_info = await http.get_node(home_id, node_id)
         device_info = await self._get_referentiel_device(http, device_id)
         device_type = device_info.get("type") or bff_type
-        capabilities = device_info.get("capabilities", [])
         possible_values = device_info.get("possibleValues", {})
         power_production = parse_bff_power(item.get("description"))
 
         title = item.get("title") or {}
         device_name = title.get("label") or node_id
         model = _referentiel_model(node_info, device_info)
+        # A catalogue model whose referentiel declares nothing (BE_ELHE_1) is
+        # seeded from what a reporter probed on the hardware, so discovery and
+        # every later poll (profile is rebuilt from device.capabilities) see it.
+        capabilities = seed_catalogue_capabilities(model, device_info.get("capabilities", []))
 
         skeleton = EnkiDevice(
             home_id=home_id,
