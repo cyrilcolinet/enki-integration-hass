@@ -242,6 +242,9 @@ Validated on real hardware (Noirot radiator, Equation pilot wire, Equation relay
 |--------|------------|----------------------|
 | Equation pilot wire | `select` (COMFORT, ECO, FROST_PROTECTION, OFF, …) | `63a054c81a423d4a245a877e` |
 | Noirot radiator | `climate`, `binary_sensor` (window, presence), `switch` (detection modes) | `67a4b12bae1eca4709a45680` |
+| Bestherm Lucca 2 (`BE_ELHE_1`) | `climate`, `binary_sensor` (window), `switch` (window mode, child lock), `number` (offset), `sensor` (instant power, energy this month) | `69afe427ff026cdfae6352cd` |
+
+The Bestherm Lucca 2 referentiel declares no capabilities and a null `mainChangeCapability`, so its capabilities are seeded by model from the reads a reporter probed on the hardware ([#393](https://github.com/cyrilcolinet/enki-integration-hass/issues/393)). The setpoint read and the window-mode / offset / child-lock writes were verified; the setpoint **write** was not, so adjusting the target temperature is expected to work but unconfirmed.
 
 ### Thermostat config knobs (v1.18)
 
