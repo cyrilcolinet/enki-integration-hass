@@ -135,13 +135,15 @@ async def test_telemetry_skips_out_of_scope_sonoff() -> None:
     hass.config.version = "2024.12.0"
     entry = _entry_with_coordinator(telemetry=True)
 
+    # A Sonoff plug stays third-party Zigbee; only the temp/humidity sensor is
+    # claimed (#403), so this must not nudge.
     record = build_discovery_record(
-        device_type="sensors",
-        bff_device_type="sensors",
-        capabilities=["check_current_temperature"],
+        device_type="outlets",
+        bff_device_type="outlets",
+        capabilities=["switch_electrical_power"],
         possible_values={},
         manufacturer="Sonoff",
-        model="SNZB-02D",
+        model="S26R2ZB",
         firmware_version=None,
         supported_by_integration=False,
     )

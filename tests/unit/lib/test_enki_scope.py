@@ -6,10 +6,20 @@ from enki.lib.enki_scope import device_in_enki_scope, manufacturer_in_enki_ecosy
 
 
 def test_third_party_zigbee_out_of_scope() -> None:
-    assert device_in_enki_scope(manufacturer="Sonoff", device_type="sensors") is False
     assert device_in_enki_scope(manufacturer="Tuya", device_type="sensors") is False
     assert device_in_enki_scope(manufacturer="Aqara", device_type="sensors") is False
     assert device_in_enki_scope(manufacturer=None, device_type="sensors") is False
+    # Every Sonoff device except the temp/humidity sensor stays third-party Zigbee.
+    assert device_in_enki_scope(manufacturer="Sonoff", device_type="outlets") is False
+
+
+def test_sonoff_temperature_humidity_sensor_in_scope() -> None:
+    # SNZB-02D/02LD temp+humidity sensor rides the standard Enki sensor reads (#403);
+    # only the `sensors` profile is claimed, other Sonoff devices stay Z2M / ZHA.
+    assert device_in_enki_scope(manufacturer="Sonoff", device_type="sensors") is True
+    assert device_in_enki_scope(manufacturer="Sonoff", device_type="outlets") is False
+    assert device_in_enki_scope(manufacturer="Sonoff", device_type="lights") is False
+    assert device_in_enki_scope(manufacturer="Sonoff", device_type=None) is False
 
 
 def test_enki_ecosystem_in_scope() -> None:
