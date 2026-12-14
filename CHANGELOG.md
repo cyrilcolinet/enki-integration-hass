@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.40.0](https://github.com/cyrilcolinet/enki-integration-hass/compare/v1.39.0...v1.40.0) (2026-12-14)
+
+
+### Features
+
+* **scope:** claim Sonoff SNZB-02D/02LD temp sensor ([be54861](https://github.com/cyrilcolinet/enki-integration-hass/commit/be548612e8b9f8d38fc2e9041a8c1b6fcad9c7fe)), refs [#403](https://github.com/cyrilcolinet/enki-integration-hass/issues/403)
+* **telemetry:** stop flagging set_weekly_schedule as a capability gap ([265f510](https://github.com/cyrilcolinet/enki-integration-hass/commit/265f510cfd18113a7efa6d987b622eb6dff09e52)), refs [#404](https://github.com/cyrilcolinet/enki-integration-hass/issues/404)
+
 ## [1.39.0](https://github.com/cyrilcolinet/enki-integration-hass/compare/v1.38.0...v1.39.0) (2026-12-09)
 
 
