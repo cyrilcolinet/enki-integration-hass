@@ -89,14 +89,16 @@ def test_admin_capabilities_are_ignored() -> None:
     assert capability_is_covered("change_esdk_certificate", profile) is True
 
 
-def test_sonoff_profile_not_eligible_for_telemetry() -> None:
+def test_sonoff_plug_not_eligible_for_telemetry() -> None:
+    # Only the Sonoff temp/humidity sensor is claimed (#403); every other Sonoff
+    # device stays out of scope and must not nudge.
     record = build_discovery_record(
-        device_type="sensors",
-        bff_device_type="sensors",
-        capabilities=["check_current_temperature"],
+        device_type="outlets",
+        bff_device_type="outlets",
+        capabilities=["switch_electrical_power"],
         possible_values={},
         manufacturer="Sonoff",
-        model="SNZB-02D",
+        model="S26R2ZB",
         firmware_version="1.0.0",
         supported_by_integration=False,
     )

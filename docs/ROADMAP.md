@@ -45,4 +45,4 @@ Short version: [README](../README.md) · detailed view below.
 
 **In scope:** devices visible in the Enki app (Wi‑Fi or via the Enki hub). **Setup:** configure them in the Enki app before adding this integration in Home Assistant.
 
-**Out of scope:** third-party Zigbee on the hub (Sonoff, Tuya, Aqara, IKEA, …) → [Zigbee2MQTT](https://www.zigbee2mqtt.io/) or ZHA. Only **Enki / Leroy Merlin** brands in [`lib/enki_scope.py`](../custom_components/enki/lib/enki_scope.py) are imported.
+**Out of scope:** third-party Zigbee on the hub (Tuya, Aqara, IKEA, Sonoff, …) → [Zigbee2MQTT](https://www.zigbee2mqtt.io/) or ZHA. Only **Enki / Leroy Merlin** brands in [`lib/enki_scope.py`](../custom_components/enki/lib/enki_scope.py) are imported, plus the **Sonoff SNZB-02D / SNZB-02LD** temperature + humidity sensor as a narrow exception ([#403](https://github.com/cyrilcolinet/enki-integration-hass/issues/403)).

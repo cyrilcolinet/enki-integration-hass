@@ -88,4 +88,12 @@ def device_in_enki_scope(
         return True
     if not manufacturer:
         return False
+    if "sonoff" in _normalize(manufacturer):
+        # Sonoff is third-party Zigbee → Zigbee2MQTT / ZHA, with one exception:
+        # the SNZB-02D/02LD temperature + humidity sensor reports temperature,
+        # humidity and battery through the standard Enki sensor reads, same as a
+        # Trio2sys thermometer (#364). Only that `sensors` profile is claimed;
+        # every other Sonoff device (plugs, ZBMINI relays, TRVZB valves, buttons)
+        # stays out of scope (#403).
+        return bool(device_type and _normalize_device_type(device_type) == "sensors")
     return manufacturer_in_enki_ecosystem(manufacturer)
