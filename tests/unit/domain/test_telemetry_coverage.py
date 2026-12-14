@@ -344,6 +344,28 @@ def test_indoor_camera_orientation_is_not_a_capability_gap() -> None:
     assert discovery_record_needs_telemetry(record) is False
 
 
+def test_weekly_schedule_is_not_a_capability_gap() -> None:
+    # Sauter heaters_and_pilot_wires (#404). The weekly schedule is a programming
+    # editor the app drives through its own screen, with no Home Assistant concept,
+    # so it must not nudge every heater owner to open the same issue.
+    record = build_discovery_record(
+        device_type="heaters_and_pilot_wires",
+        bff_device_type="heaters_and_pilot_wires",
+        capabilities=[
+            "change_thermostat_target_temperature",
+            "check_thermostat_target_temperature",
+            "check_current_temperature",
+            "set_weekly_schedule",
+        ],
+        possible_values={},
+        manufacturer="Sauter",
+        model="ref 6a1559c1fe0f",
+        firmware_version="2.26.0",
+        supported_by_integration=True,
+    )
+    assert discovery_record_needs_telemetry(record) is False
+
+
 def test_the_water_heater_mode_is_not_reported_as_a_gap() -> None:
     """It has been covered since #285, and the card invited reports anyway (#344)."""
     from enki.domain.capabilities import EnkiCapabilityProfile
