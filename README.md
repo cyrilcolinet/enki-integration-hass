@@ -50,7 +50,7 @@ assistants.
 - **Ceiling fans**: speed, direction and the light kit
 - **Cameras**: the latest motion snapshot, and a live view on the solar camera
 - **Video doorbell**: know when someone rings, with the caller's picture, and browse past calls in **Media**
-- **Alarm**: arm and disarm, with the modes set up in the app
+- **Alarm** (beta): arm and disarm, with the modes set up in the app
 - **Sensors**: motion, opening, temperature, humidity, water leak, battery, solar production
 - **Energy**: what a plug or a water heater has used this month, ready for the Energy dashboard
 - **Scenes**: run the scenes you created in the Enki app
@@ -67,7 +67,7 @@ Home Assistant also gets ready-made automations: notify on camera motion, alert 
   ([#325](https://github.com/cyrilcolinet/enki-integration-hass/issues/325))
 - Your devices **already installed in the Enki app**: this integration reads your Enki home, it does not replace pairing
 
-Devices paired on the hub that are not Enki brands (Sonoff, Tuya, Aqara and the like) are not imported. [Zigbee2MQTT](https://www.zigbee2mqtt.io/) or ZHA handle those.
+Devices paired on the hub that are not Enki brands (Tuya, Aqara and the like) are not imported. [Zigbee2MQTT](https://www.zigbee2mqtt.io/) or ZHA handle those. Sonoff is the same, with one exception: the **SNZB-02D / SNZB-02LD** temperature + humidity sensor is imported ([#403](https://github.com/cyrilcolinet/enki-integration-hass/issues/403)).
 
 ## Installation
 

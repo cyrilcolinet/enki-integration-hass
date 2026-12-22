@@ -182,6 +182,9 @@ NOT_PLANNED_CAPABILITIES = frozenset(
         "delete_camera_events",
         "format_sd_card",
         "update_firmware_version",
+        # Heating weekly schedule: a day-and-slot programming editor the app drives
+        # through its own screen, with no Home Assistant concept to carry it (#404).
+        "set_weekly_schedule",
         # One-shot end-stop learning (START / STOP / STOP_THEN_START), an
         # installer action with no Home Assistant concept behind it (#366).
         "change_shutter_calibration_mode",

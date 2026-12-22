@@ -89,14 +89,16 @@ def test_admin_capabilities_are_ignored() -> None:
     assert capability_is_covered("change_esdk_certificate", profile) is True
 
 
-def test_sonoff_profile_not_eligible_for_telemetry() -> None:
+def test_sonoff_plug_not_eligible_for_telemetry() -> None:
+    # Only the Sonoff temp/humidity sensor is claimed (#403); every other Sonoff
+    # device stays out of scope and must not nudge.
     record = build_discovery_record(
-        device_type="sensors",
-        bff_device_type="sensors",
-        capabilities=["check_current_temperature"],
+        device_type="outlets",
+        bff_device_type="outlets",
+        capabilities=["switch_electrical_power"],
         possible_values={},
         manufacturer="Sonoff",
-        model="SNZB-02D",
+        model="S26R2ZB",
         firmware_version="1.0.0",
         supported_by_integration=False,
     )
@@ -339,6 +341,28 @@ def test_indoor_camera_orientation_is_not_a_capability_gap() -> None:
         manufacturer="Lexman",
         model="IPC167KF",
         firmware_version="2.0.0",
+        supported_by_integration=True,
+    )
+    assert discovery_record_needs_telemetry(record) is False
+
+
+def test_weekly_schedule_is_not_a_capability_gap() -> None:
+    # Sauter heaters_and_pilot_wires (#404). The weekly schedule is a programming
+    # editor the app drives through its own screen, with no Home Assistant concept,
+    # so it must not nudge every heater owner to open the same issue.
+    record = build_discovery_record(
+        device_type="heaters_and_pilot_wires",
+        bff_device_type="heaters_and_pilot_wires",
+        capabilities=[
+            "change_thermostat_target_temperature",
+            "check_thermostat_target_temperature",
+            "check_current_temperature",
+            "set_weekly_schedule",
+        ],
+        possible_values={},
+        manufacturer="Sauter",
+        model="ref 6a1559c1fe0f",
+        firmware_version="2.26.0",
         supported_by_integration=True,
     )
     assert discovery_record_needs_telemetry(record) is False

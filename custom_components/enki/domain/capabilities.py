@@ -25,6 +25,46 @@ from .models import EnkiDevice
 
 _CHANNEL_SWITCH_RE = re.compile(r"switch_channel(\d+)_electrical_power")
 
+# Catalogue models the referentiel serves with an empty capability list and a
+# null mainChangeCapability, keyed to the set a reporter has probed on the real
+# hardware. The Bestherm Lucca 2 (BE_ELHE_1) answers the whole thermostat service
+# although its referentiel declares nothing and the BFF tile carries only
+# mainCheckCapabilityId=check_thermostat_target_temperature, so without a seed it
+# surfaces no entity at all (#393). Only the reads the reporter read back, plus
+# the three writes they wrote back and restored (window mode, offset, child lock);
+# change_thermostat_target_temperature is left out, the setpoint write being the
+# one operation they did not exercise.
+_CATALOGUE_CAPABILITY_SEED: dict[str, tuple[str, ...]] = {
+    "BE_ELHE_1": (
+        "check_thermostat_target_temperature",
+        "check_thermostat_running_state",
+        "check_current_temperature",
+        "check_window_open_detection",
+        "check_window_open_detection_mode",
+        "change_window_open_detection_mode",
+        "check_offset_temperature",
+        "change_offset_temperature",
+        "check_child_lock",
+        "change_child_lock",
+        "check_electrical_consumption",
+    ),
+}
+
+
+def seed_catalogue_capabilities(
+    model: str | None,
+    capabilities: list[str] | dict[str, Any] | None,
+) -> list[str] | dict[str, Any]:
+    """Seed a known catalogue model's capabilities when the referentiel is silent.
+
+    Leaves a referentiel that advertises anything untouched, so a later firmware
+    that starts declaring its own capabilities takes over without a code change.
+    """
+    if capabilities:
+        return capabilities
+    seeded = _CATALOGUE_CAPABILITY_SEED.get((model or "").strip())
+    return list(seeded) if seeded else capabilities
+
 
 def capabilities_set(capabilities: list[str] | dict[str, Any] | None) -> set[str]:
     """Normalize referentiel capabilities to a string set."""

@@ -36,7 +36,7 @@ Short version: [README](../README.md) · detailed view below.
 | ✅ Supported | Lexman solar camera (meari) | settings as `select` / `switch` / `number` (night vision, motion detection, sensitivities, status light, flip, recording duration) + battery, Wi-Fi, charging and SD-card sensors; live view over Home Assistant's native WebRTC, confirmed on hardware and capped at about two minutes by the camera ([#216](https://github.com/cyrilcolinet/enki-integration-hass/issues/216)) |
 | 🔬 Beta | Lexman video doorbell | `event` for calls and openings, `camera` with the last call's snapshot and a live view over Home Assistant's native WebRTC, connection `binary_sensor`, past calls browsable in Media; gate/strike opening still to come ([#233](https://github.com/cyrilcolinet/enki-integration-hass/issues/233)) |
 | ⏳ Not planned | Live video, settings and pan/tilt on Lexman IPC1xxKF cameras | proprietary P2P tunnel, no HTTP route ([#165](https://github.com/cyrilcolinet/enki-integration-hass/issues/165)) |
-| ✅ Supported | Enki alarm | `alarm_control_panel`: arm away / home / night and disarm, only the modes configured in the app ([#218](https://github.com/cyrilcolinet/enki-integration-hass/issues/218)) |
+| 🔬 Beta | Enki alarm | `alarm_control_panel`: arm away / home / night and disarm, only the modes configured in the app; not yet validated on a real installation ([#218](https://github.com/cyrilcolinet/enki-integration-hass/issues/218)) |
 | ✅ Published | Default HACS store | listed in the default store: install from HACS directly (see [HACS.md](HACS.md)) |
 
 ## Tooling
@@ -45,4 +45,4 @@ Short version: [README](../README.md) · detailed view below.
 
 **In scope:** devices visible in the Enki app (Wi‑Fi or via the Enki hub). **Setup:** configure them in the Enki app before adding this integration in Home Assistant.
 
-**Out of scope:** third-party Zigbee on the hub (Sonoff, Tuya, Aqara, IKEA, …) → [Zigbee2MQTT](https://www.zigbee2mqtt.io/) or ZHA. Only **Enki / Leroy Merlin** brands in [`lib/enki_scope.py`](../custom_components/enki/lib/enki_scope.py) are imported.
+**Out of scope:** third-party Zigbee on the hub (Tuya, Aqara, IKEA, Sonoff, …) → [Zigbee2MQTT](https://www.zigbee2mqtt.io/) or ZHA. Only **Enki / Leroy Merlin** brands in [`lib/enki_scope.py`](../custom_components/enki/lib/enki_scope.py) are imported, plus the **Sonoff SNZB-02D / SNZB-02LD** temperature + humidity sensor as a narrow exception ([#403](https://github.com/cyrilcolinet/enki-integration-hass/issues/403)).

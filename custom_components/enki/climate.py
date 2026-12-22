@@ -65,7 +65,7 @@ class EnkiThermostatClimate(EnkiEntity, ClimateEntity):
     _attr_has_entity_name = True
     _attr_hvac_modes = [HVACMode.HEAT, HVACMode.OFF]
     _attr_supported_features = ClimateEntityFeature.TARGET_TEMPERATURE
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_translation_key = "thermostat"
 
     def __init__(self, coordinator: EnkiCoordinator, device: EnkiDevice) -> None:
@@ -78,16 +78,16 @@ class EnkiThermostatClimate(EnkiEntity, ClimateEntity):
         self._off_temperature = minimum
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         return self._device.reported.current_temperature
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         return self._device.reported.thermostat_target_temperature
 
     @property
     def hvac_mode(self) -> HVACMode:
-        target = self.target_temperature
+        target = self.native_target_temperature
         if target is not None and target <= self._off_temperature:
             return HVACMode.OFF
         return HVACMode.HEAT
@@ -109,7 +109,7 @@ class EnkiThermostatClimate(EnkiEntity, ClimateEntity):
             return
         if hvac_mode != HVACMode.HEAT:
             return
-        target = self.target_temperature
+        target = self.native_target_temperature
         if target is not None and target > self._off_temperature:
             return
         step = self._attr_target_temperature_step or 1.0
@@ -151,7 +151,7 @@ class EnkiAirConditionerClimate(EnkiEntity, ClimateEntity):
         | ClimateEntityFeature.TURN_ON
         | ClimateEntityFeature.TURN_OFF
     )
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_translation_key = "air_conditioner"
 
     def __init__(self, coordinator: EnkiCoordinator, device: EnkiDevice) -> None:
@@ -171,11 +171,11 @@ class EnkiAirConditionerClimate(EnkiEntity, ClimateEntity):
         return self._device.last_reported_value
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         return self._device.reported.airco_current_temperature
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         return self._device.reported.airco_target_temperature
 
     @property

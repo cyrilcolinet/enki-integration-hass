@@ -38,8 +38,8 @@ def _entity(reported: dict) -> EnkiThermostatClimate:
 
 def test_reports_current_and_target_temperature() -> None:
     e = _entity({"current_temperature": 20.5, "thermostat_target_temperature": 21.0})
-    assert e.current_temperature == 20.5
-    assert e.target_temperature == 21.0
+    assert e.native_current_temperature == 20.5
+    assert e.native_target_temperature == 21.0
 
 
 def test_hvac_mode_off_at_frost_setpoint() -> None:

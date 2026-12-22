@@ -45,11 +45,16 @@ _ENKI_ECOSYSTEM_MANUFACTURERS = frozenset(
 # this profile when it is wired to a water heater, and the referentiel then serves it with an
 # empty manufacturer. It is native Enki (dedicated api-enki-boiler-system-prod service), not
 # third-party Zigbee, see EnkiCapabilityProfile.is_boiler_switch.
+# `heaters_and_pilot_wires` is the same case: Enki-catalogue radiators (e.g. the
+# Bestherm Lucca 2) whose referentiel carries no manufacturer. Third-party Zigbee
+# always reports one, so a null manufacturer here is a native unit, not a stray
+# TRV (#393).
 _ENKI_NATIVE_DEVICE_TYPES = frozenset(
     {
         "access_and_motorizations",
         "boiler",
         "ceiling_fans",
+        "heaters_and_pilot_wires",
         "inverters",
     }
 )
@@ -83,4 +88,12 @@ def device_in_enki_scope(
         return True
     if not manufacturer:
         return False
+    if "sonoff" in _normalize(manufacturer):
+        # Sonoff is third-party Zigbee → Zigbee2MQTT / ZHA, with one exception:
+        # the SNZB-02D/02LD temperature + humidity sensor reports temperature,
+        # humidity and battery through the standard Enki sensor reads, same as a
+        # Trio2sys thermometer (#364). Only that `sensors` profile is claimed;
+        # every other Sonoff device (plugs, ZBMINI relays, TRVZB valves, buttons)
+        # stays out of scope (#403).
+        return bool(device_type and _normalize_device_type(device_type) == "sensors")
     return manufacturer_in_enki_ecosystem(manufacturer)

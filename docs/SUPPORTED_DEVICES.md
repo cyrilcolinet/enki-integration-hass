@@ -17,7 +17,7 @@ This integration covers **only the Enki / Leroy Merlin ecosystem**: Lexman, Equa
 
 **Setup order:** pair and configure devices in the **Enki app first**, then add this integration in Home Assistant. HA does not replace Enki pairing or device configuration.
 
-**Skipped at discovery:** **third-party Zigbee** on the hub (Sonoff, Tuya, Aqara, IKEA, …) or any node **without a known Enki manufacturer**: integrate them via **Zigbee2MQTT** or **ZHA**, not this repo.
+**Skipped at discovery:** **third-party Zigbee** on the hub (Tuya, Aqara, IKEA, and Sonoff except its temp/humidity sensor, …) or any node **without a known Enki manufacturer**: integrate them via **Zigbee2MQTT** or **ZHA**, not this repo. The one exception is the **Sonoff SNZB-02D / SNZB-02LD** temperature + humidity sensor ([#403](https://github.com/cyrilcolinet/enki-integration-hass/issues/403)).
 
 ## Inspire ceiling fans (Siroco+, Aruba+, Cadix, Radix, …)
 
@@ -144,6 +144,12 @@ Gateway keys in `gateway_keys_data.py`.
 
 **Sedea** thermometers (display): temperature, humidity, battery.
 
+**Sonoff SNZB-02D / SNZB-02LD** temperature + humidity sensor paired on the Enki
+hub: temperature and battery confirmed from the cloud reads; humidity is wired
+but awaits field confirmation ([#403](https://github.com/cyrilcolinet/enki-integration-hass/issues/403)).
+This is the only Sonoff device imported, every other Sonoff product stays
+third-party Zigbee (see Scope above).
+
 **Netsecur** smoke detector: temperature, humidity, battery, plus a `smoke`
 binary sensor from the Enki smoke-detector service. The server-derived air-quality
 and maintenance analyses it also advertises have no gateway route and stay out.
@@ -242,6 +248,9 @@ Validated on real hardware (Noirot radiator, Equation pilot wire, Equation relay
 |--------|------------|----------------------|
 | Equation pilot wire | `select` (COMFORT, ECO, FROST_PROTECTION, OFF, …) | `63a054c81a423d4a245a877e` |
 | Noirot radiator | `climate`, `binary_sensor` (window, presence), `switch` (detection modes) | `67a4b12bae1eca4709a45680` |
+| Bestherm Lucca 2 (`BE_ELHE_1`) | `climate`, `binary_sensor` (window), `switch` (window mode, child lock), `number` (offset), `sensor` (instant power, energy this month) | `69afe427ff026cdfae6352cd` |
+
+The Bestherm Lucca 2 referentiel declares no capabilities and a null `mainChangeCapability`, so its capabilities are seeded by model from the reads a reporter probed on the hardware ([#393](https://github.com/cyrilcolinet/enki-integration-hass/issues/393)). The setpoint read and the window-mode / offset / child-lock writes were verified; the setpoint **write** was not, so adjusting the target temperature is expected to work but unconfirmed.
 
 ### Thermostat config knobs (v1.18)
 
@@ -320,7 +329,7 @@ Reads are best-effort (404 skipped) and driven by referentiel capabilities, not 
 | ✅ Stable | Dry-contact gate / garage receiver (Lexman 83424576) since v1.6.17 |
 | ✅ Stable | Water-heater relay, Evology 2-channel module, Evology multisensor |
 | ✅ Stable | Cameras (event snapshot; live video on the solar camera only) and covers |
-| ✅ Stable | Enki alarm: arm away / home / night and disarm, only the modes configured in the app |
+| 🔬 Beta | Enki alarm: arm away / home / night and disarm, only the modes configured in the app; not yet validated on a real installation ([#218](https://github.com/cyrilcolinet/enki-integration-hass/issues/218)) |
 | 🔬 Beta | Lexman water leak, scenarios and the video doorbell: feedback welcome |
 | 🔬 Beta | Thermostat config knobs (offset, child-lock, preheating): decoded, real-hardware validation welcome |
 | 🔬 Beta | ACOVA radiators: discovered and driven through the shared heating API (towel rail reported in [#190](https://github.com/cyrilcolinet/enki-integration-hass/issues/190)) |
