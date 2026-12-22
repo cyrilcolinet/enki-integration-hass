@@ -67,6 +67,11 @@ async def test_client_setpoint_uses_command_override() -> None:
     url = f"{ENKI_BASE}{prefix}/override-commands"
 
     with aioresponses() as mocked:
+        mocked.get(
+            f"{ENKI_BASE}{WIRED_PATH_PREFIXES['heating_controller']}"
+            "/nodes/node-noirot/policies/current",
+            payload={"type": "INDIVIDUAL_SCHEDULE"},
+        )
         mocked.post(url, status=202, payload={"status": "SUCCESS"})
         await api.async_set_thermostat_target_temperature("home-1", "node-noirot", 20.0)
 
@@ -89,6 +94,11 @@ async def test_client_setpoint_falls_back_to_thermostat_post_on_404() -> None:
     )
 
     with aioresponses() as mocked:
+        mocked.get(
+            f"{ENKI_BASE}{WIRED_PATH_PREFIXES['heating_controller']}"
+            "/nodes/node-noirot/policies/current",
+            payload={"type": "INDIVIDUAL_SCHEDULE"},
+        )
         mocked.post(override_url, status=404)
         mocked.post(fallback_url, status=202, payload={"status": "SUCCESS"})
         await api.async_set_thermostat_target_temperature("home-1", "node-noirot", 18.0)
@@ -113,4 +123,71 @@ async def test_create_override_raises_without_api_key(monkeypatch) -> None:
     with pytest.raises(EnkiConnectionError, match="Command-override API key"):
         await http.create_thermostat_setpoint_override("home-1", "node-1", 21.0)
 
+    await api.async_close()
+
+
+def _policy_url(node_id: str, suffix: str = "") -> str:
+    prefix = WIRED_PATH_PREFIXES["heating_controller"]
+    return f"{ENKI_BASE}{prefix}/nodes/{node_id}/policies{suffix}"
+
+
+def _api() -> EnkiAPI:
+    api = EnkiAPI("user@example.com", "secret")
+    api._auth.connect = AsyncMock()
+    api._auth.ensure_valid = AsyncMock()
+    api._auth.auth_headers = MagicMock(side_effect=lambda extra: extra)
+    return api
+
+
+@pytest.mark.asyncio
+async def test_client_setpoint_on_manual_radiator_writes_manual_policy() -> None:
+    """A DEROGATION is ignored by a MANUAL radiator: write the MANUAL policy instead."""
+    api = _api()
+    override_url = f"{ENKI_BASE}{WIRED_PATH_PREFIXES['command_override']}/override-commands"
+
+    with aioresponses() as mocked:
+        mocked.get(_policy_url("node-noirot", "/current"), payload={"type": "MANUAL"})
+        mocked.post(_policy_url("node-noirot"), status=204)
+        await api.async_set_thermostat_target_temperature("home-1", "node-noirot", 19.5)
+
+    posts = [(key, calls) for key, calls in mocked.requests.items() if key[0] == "POST"]
+    assert [str(key[1]) for key, _ in posts] == [_policy_url("node-noirot")]
+    assert posts[0][1][0].kwargs["json"] == {
+        "type": "MANUAL",
+        "capabilityId": "change_thermostat_target_temperature",
+        "value": 19.5,
+    }
+    assert override_url not in {str(key[1]) for key in mocked.requests}
+    await api.async_close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("policy", [{"type": "INDIVIDUAL_SCHEDULE"}, {}])
+async def test_client_setpoint_on_schedule_or_unknown_keeps_derogation(policy) -> None:
+    """On a schedule (or when the policy is unknown) the DEROGATION path is unchanged."""
+    api = _api()
+    override_url = f"{ENKI_BASE}{WIRED_PATH_PREFIXES['command_override']}/override-commands"
+
+    with aioresponses() as mocked:
+        mocked.get(_policy_url("node-noirot", "/current"), payload=policy)
+        mocked.post(override_url, status=202, payload={"status": "SUCCESS"})
+        await api.async_set_thermostat_target_temperature("home-1", "node-noirot", 20.0)
+
+    urls = {str(key[1]) for key in mocked.requests}
+    assert override_url in urls
+    assert _policy_url("node-noirot") not in urls
+    await api.async_close()
+
+
+@pytest.mark.asyncio
+async def test_client_setpoint_unreadable_policy_keeps_derogation() -> None:
+    api = _api()
+    override_url = f"{ENKI_BASE}{WIRED_PATH_PREFIXES['command_override']}/override-commands"
+
+    with aioresponses() as mocked:
+        mocked.get(_policy_url("node-noirot", "/current"), status=500)
+        mocked.post(override_url, status=202, payload={"status": "SUCCESS"})
+        await api.async_set_thermostat_target_temperature("home-1", "node-noirot", 20.0)
+
+    assert override_url in {str(key[1]) for key in mocked.requests}
     await api.async_close()

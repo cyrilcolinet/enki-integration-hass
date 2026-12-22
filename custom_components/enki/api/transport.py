@@ -14,6 +14,7 @@ from ..exceptions import EnkiApiNotFoundError, EnkiConnectionError
 from ..lib.capability_path import capability_to_path_segment
 from ..lib.command_override import (
     OVERRIDE_TYPE_DEROGATION,
+    POLICY_MANUAL,
     THERMOSTAT_SETPOINT_CAPABILITY,
     override_end_time_iso,
 )
@@ -530,6 +531,36 @@ class EnkiHttpClient:
             f"{prefix}/override-commands",
             home_id=home_id,
             json=payload,
+        )
+
+    async def get_current_policy(self, home_id: str, node_id: str) -> dict[str, Any]:
+        """Active heating-controller policy of a radiator ({} when unknown).
+
+        `type` is MANUAL, FROST_PROTECTION, INDIVIDUAL_SCHEDULE or COLLECTIVE_SCHEDULE.
+        """
+        return await self._read_optional(
+            "heating_controller",
+            f"/nodes/{node_id}/policies/current",
+            home_id=home_id,
+            not_found_ok=True,
+        )
+
+    async def post_manual_setpoint_policy(
+        self,
+        home_id: str,
+        node_id: str,
+        temperature: float,
+    ) -> None:
+        """Set a radiator to MANUAL at `temperature`, as the app does outside a schedule."""
+        await self.post_command(
+            "heating_controller",
+            f"{WIRED_PATH_PREFIXES['heating_controller']}/nodes/{node_id}/policies",
+            home_id=home_id,
+            json={
+                "type": POLICY_MANUAL,
+                "capabilityId": THERMOSTAT_SETPOINT_CAPABILITY,
+                "value": temperature,
+            },
         )
 
     async def post_policy(
