@@ -164,6 +164,10 @@ from an Enki scenario and automate on that change.
 
 **HA entity:** `switch` (ON/OFF via `switch_siren_status`)
 
+Covers the indoor multisound siren and the outdoor siren. The outdoor siren is served by
+the referentiel without a manufacturer, so it is claimed by its `alarms_and_sirens` type
+([#411](https://github.com/cyrilcolinet/enki-integration-hass/issues/411)).
+
 ### Contact / presence sensor settings
 
 **HA entities:** `switch` (detection enable, occupancy mode), `number` (vibration sensitivity 1–5)

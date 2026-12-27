@@ -52,6 +52,11 @@ _ENKI_ECOSYSTEM_MANUFACTURERS = frozenset(
 _ENKI_NATIVE_DEVICE_TYPES = frozenset(
     {
         "access_and_motorizations",
+        # Enki-catalogue sirens (e.g. the Lexman outdoor siren) whose referentiel
+        # carries no manufacturer. The Lexman indoor siren reports one and is already
+        # claimed; third-party Zigbee always reports a manufacturer, so a null one here
+        # is a native unit (#411).
+        "alarms_and_sirens",
         "boiler",
         "ceiling_fans",
         "heaters_and_pilot_wires",
