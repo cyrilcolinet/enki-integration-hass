@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.41.0](https://github.com/cyrilcolinet/enki-integration-hass/compare/v1.40.0...v1.41.0) (2026-12-27)
+
+
+### Features
+
+* **scope:** claim the Lexman outdoor siren ([c6f9576](https://github.com/cyrilcolinet/enki-integration-hass/commit/c6f9576312adffde866d4697642da9549af5130e))
+
 ## [1.40.0](https://github.com/cyrilcolinet/enki-integration-hass/compare/v1.39.0...v1.40.0) (2026-12-14)
 
 
