@@ -306,7 +306,11 @@ class EnkiHttpClient:
 
     async def get_homes(self) -> list[str]:
         data = await self.get_json("home", "/api-enki-home-prod/v1/homes")
-        return [home["id"] for home in data.get("items", [])]
+        homes = [home["id"] for home in data.get("items", [])]
+        # An empty list here silently skips all discovery (zero devices, success:True);
+        # the count tells a "nothing shows up" report whether /homes came back empty (#401).
+        LOGGER.debug("Enki discovered %d home(s) on the account", len(homes))
+        return homes
 
     async def get_dashboard(self, home_id: str) -> dict[str, Any]:
         return await self.get_json(
