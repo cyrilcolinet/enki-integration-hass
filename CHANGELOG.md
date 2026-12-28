@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.42.0](https://github.com/cyrilcolinet/enki-integration-hass/compare/v1.41.0...v1.42.0) (2026-12-28)
+
+
+### Features
+
+* **api:** log the discovered home count ([e6ac8c2](https://github.com/cyrilcolinet/enki-integration-hass/commit/e6ac8c278e508c0c9545774a44272adb9fe3ab4c))
+
 ## [1.41.0](https://github.com/cyrilcolinet/enki-integration-hass/compare/v1.40.0...v1.41.0) (2026-12-27)
 
 
