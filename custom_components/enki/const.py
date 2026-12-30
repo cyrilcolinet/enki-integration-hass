@@ -14,6 +14,10 @@ CONF_TELEMETRY_ONBOARDING = "telemetry_onboarding_shown"
 # so its entry stores the refresh token as its credential instead (#325).
 CONF_REFRESH_TOKEN = "refresh_token"
 CONF_AUTH_PROVIDER = "auth_provider"
+# Real-time MQTT cloud push vs polling only (#418). On by default: the beta's
+# behaviour. Off makes the integration poll only, with no broker connection.
+CONF_ENABLE_CLOUD_PUSH = "enable_cloud_push"
+DEFAULT_ENABLE_CLOUD_PUSH = True
 
 DEFAULT_SCAN_INTERVAL = 30
 MIN_SCAN_INTERVAL = 10

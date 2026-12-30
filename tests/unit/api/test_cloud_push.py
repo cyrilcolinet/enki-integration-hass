@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from enki.api.cloud_push import (
@@ -14,6 +14,7 @@ from enki.api.cloud_push import (
     is_coercion_drop,
     parse_node_state_event,
 )
+from enki.const import CONF_ENABLE_CLOUD_PUSH
 from enki.coordinator import EnkiCoordinator
 from enki.domain.models import EnkiDevice
 from enki.exceptions import EnkiAuthError
@@ -299,6 +300,64 @@ async def test_reconnect_uses_fresh_token_and_forces_after_refusal() -> None:
     assert [s.username for s in sessions] == ["home-1", "home-1"]
     assert [s.password for s in sessions] == ["token-1", "token-2"]
     assert all(s.closed for s in sessions)
+
+
+# --- start/stop gated by the options toggle ------------------------------
+
+
+def _push_coordinator(options: dict) -> EnkiCoordinator:
+    hass = MagicMock()
+    entry = MagicMock()
+    entry.data = {"username": "user@example.com", "password": "secret"}
+    entry.options = options
+    coordinator = EnkiCoordinator(hass, entry)
+    coordinator.hass = hass
+    coordinator.api = MagicMock()
+    coordinator.api.async_list_homes = AsyncMock(return_value=["home-1"])
+    return coordinator
+
+
+@pytest.mark.asyncio
+async def test_start_cloud_push_enabled_by_default() -> None:
+    coordinator = _push_coordinator({})
+    with patch("enki.api.cloud_push.EnkiCloudPush") as FakePush:
+        FakePush.return_value.async_start = AsyncMock()
+        await coordinator.async_start_cloud_push()
+
+    FakePush.assert_called_once()
+    FakePush.return_value.async_start.assert_awaited_once()
+    assert coordinator._cloud_push is FakePush.return_value
+
+
+@pytest.mark.asyncio
+async def test_start_cloud_push_noop_when_disabled() -> None:
+    coordinator = _push_coordinator({CONF_ENABLE_CLOUD_PUSH: False})
+    with patch("enki.api.cloud_push.EnkiCloudPush") as FakePush:
+        await coordinator.async_start_cloud_push()
+
+    FakePush.assert_not_called()
+    coordinator.api.async_list_homes.assert_not_awaited()
+    assert coordinator._cloud_push is None
+
+
+@pytest.mark.asyncio
+async def test_stop_cloud_push_tears_down_client() -> None:
+    coordinator = _push_coordinator({})
+    fake = MagicMock()
+    fake.async_stop = AsyncMock()
+    coordinator._cloud_push = fake
+
+    await coordinator.async_stop_cloud_push()
+
+    fake.async_stop.assert_awaited_once()
+    assert coordinator._cloud_push is None
+
+
+def test_toggle_off_is_a_reload_triggering_change() -> None:
+    # The coordinator reloads when options move; flipping the toggle must read as one.
+    coordinator = _push_coordinator({CONF_ENABLE_CLOUD_PUSH: True})
+    coordinator.config_entry.options = {CONF_ENABLE_CLOUD_PUSH: False}
+    assert coordinator.options_changed() is True
 
 
 @pytest.mark.asyncio

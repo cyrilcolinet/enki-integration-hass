@@ -78,7 +78,8 @@
         "title": "Enki options",
         "data": {
           "scan_interval": "Polling interval (seconds)",
-          "telemetry": "Notify me about new or unsupported devices (anonymized; pre-filled GitHub link only, nothing sent without your click)"
+          "telemetry": "Notify me about new or unsupported devices (anonymized; pre-filled GitHub link only, nothing sent without your click)",
+          "enable_cloud_push": "Real-time updates over the Enki cloud (MQTT); turn off to poll only"
         }
       }
     }

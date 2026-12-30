@@ -129,10 +129,13 @@ async def test_options_flow_saves_interval_and_telemetry() -> None:
     entry.options = {"scan_interval": 30, "telemetry": False}
     options = EnkiOptionsFlow(entry)
     options.async_create_entry = MagicMock(return_value={"type": "create_entry"})
-    await options.async_step_init({"scan_interval": 60, "telemetry": True})
+    await options.async_step_init(
+        {"scan_interval": 60, "telemetry": True, "enable_cloud_push": False}
+    )
     saved = options.async_create_entry.call_args.kwargs["data"]
     assert saved["scan_interval"] == 60
     assert saved["telemetry"] is True
+    assert saved["enable_cloud_push"] is False
 
 
 @pytest.mark.asyncio
