@@ -40,7 +40,7 @@ def _coordinator(device: EnkiDevice, refreshes: list) -> EnkiCoordinator:
     coordinator._fan_light_restore = {}
     coordinator.hass = MagicMock()
     coordinator.api = MagicMock()
-    coordinator.async_set_updated_data = lambda data: refreshes.append(data)
+    coordinator.async_update_listeners = lambda: refreshes.append(None)
     coordinator.async_request_refresh = MagicMock()
     return coordinator
 

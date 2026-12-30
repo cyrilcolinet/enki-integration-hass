@@ -150,13 +150,13 @@ def test_update_cached_nested_writes_and_records_override() -> None:
     coordinator = _make_coordinator()
     device = _device()
     coordinator.data = [device]
-    coordinator.async_set_updated_data = MagicMock()
+    coordinator.async_update_listeners = MagicMock()
 
     coordinator.update_cached_nested("node", "settings", "mode", "AUTO")
 
     assert device.last_reported_value["settings"] == {"mode": "AUTO"}
     assert ("nested", "settings", "mode") in coordinator._overrides["node"]
-    coordinator.async_set_updated_data.assert_called_once()
+    coordinator.async_update_listeners.assert_called_once()
 
 
 def test_update_cached_nested_noop_when_device_missing() -> None:

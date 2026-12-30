@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr
 
+from .const import LOGGER
 from .exceptions import EnkiAuthError, EnkiConnectionError
 from .notifications import EnkiNotifier, notify_for_connection_error
 
@@ -75,6 +76,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: EnkiConfigEntry) -> bool
     except Exception:
         await coordinator.api.async_close()
         raise
+
+    # Real-time node state over the Enki broker (#418); polling stays on as the
+    # slow fallback. Best-effort start so a broker hiccup never fails setup, and
+    # the stop runs on unload and on a failed setup after this point.
+    entry.async_on_unload(coordinator.async_stop_cloud_push)
+    try:
+        await coordinator.async_start_cloud_push()
+    except Exception as err:  # noqa: BLE001 - cloud push must never break setup
+        LOGGER.debug("Enki cloud push not started: %s", err)
 
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

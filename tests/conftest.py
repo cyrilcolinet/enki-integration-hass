@@ -171,6 +171,9 @@ class _DataUpdateCoordinator:
     def async_set_updated_data(self, data) -> None:
         self.data = data
 
+    def async_update_listeners(self) -> None:
+        return None
+
 
 class _UpdateFailed(Exception):
     """Minimal UpdateFailed stand-in, must stay raisable."""

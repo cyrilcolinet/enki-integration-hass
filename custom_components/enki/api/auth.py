@@ -17,6 +17,7 @@ the user has to go through the provider again, and Home Assistant asks them to.
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import time
@@ -119,6 +120,10 @@ class EnkiAuthSession:
         self._refresh_token: str | None = refresh_token
         self._token_type = "Bearer"
         self._token_expires_at = 0.0
+        # Serialise renewals: the REST poll and the MQTT cloud-push reconnect can
+        # both call ensure_valid at once, and two refreshes racing would spend a
+        # rotated refresh token twice, logging a federated account out (#418).
+        self._refresh_lock = asyncio.Lock()
 
     @property
     def access_token(self) -> str | None:
@@ -154,6 +159,13 @@ class EnkiAuthSession:
         """Refresh or re-authenticate when the access token is near expiry."""
         if self.is_valid():
             return
+        async with self._refresh_lock:
+            # Another caller may have renewed the token while we waited.
+            if self.is_valid():
+                return
+            await self._renew(session)
+
+    async def _renew(self, session: aiohttp.ClientSession) -> None:
         if self._refresh_token:
             try:
                 await self.refresh(session)
