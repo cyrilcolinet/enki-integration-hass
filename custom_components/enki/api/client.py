@@ -315,9 +315,31 @@ class EnkiAPI:
         home_id: str,
     ) -> tuple[list[EnkiDevice], list[EnkiDiscoveryRecord]]:
         dashboard = await http.get_dashboard(home_id)
-        items = [
-            item for section in dashboard.get("sections", []) for item in section.get("items", [])
-        ]
+        sections = dashboard.get("sections", [])
+        items = [item for section in sections for item in section.get("items", [])]
+        if LOGGER.isEnabledFor(logging.DEBUG):
+            # A home that is seen but yields no devices gives no other clue today:
+            # log the dashboard shape (keys and counts only, never ids or values)
+            # so a "nothing shows up" report tells us where the items went (#401).
+            LOGGER.debug(
+                "Enki dashboard shape: top-level keys=%s, %d section(s), %d item(s)",
+                sorted(dashboard.keys()),
+                len(sections),
+                len(items),
+            )
+            for section in sections:
+                LOGGER.debug(
+                    "Enki dashboard section: keys=%s, %d item(s)",
+                    sorted(section.keys()),
+                    len(section.get("items", [])),
+                )
+            for item in items:
+                metadata = item.get("metadata") or {}
+                LOGGER.debug(
+                    "Enki dashboard item: metadata keys=%s, deviceType=%s",
+                    sorted(metadata.keys()),
+                    metadata.get("deviceType"),
+                )
         # The alarm is a dashboard tile, not a node: no deviceId, so it never
         # reaches device discovery. Its securityId is all the alarm API needs.
         for item in items:
