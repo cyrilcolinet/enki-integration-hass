@@ -251,6 +251,11 @@ The access token is the MQTT password, so a reconnect refreshes it through the R
 forces a refresh before the next attempt, and a token the realm rejects outright stops the push and
 lets the poll raise Home Assistant's reauthentication.
 
+A per-entry option, **Real-time updates** (`enable_cloud_push`, on by default), turns the channel off:
+the integration then polls only and opens no broker connection. The toggle is read when the entry
+loads, so changing it reloads the integration — `async_start_cloud_push` becomes a no-op while off, and
+the reload's unload tears down any running client.
+
 ## Operational notifications
 
 Home Assistant raises **repair issues** (Settings → Repairs, French or English) when:

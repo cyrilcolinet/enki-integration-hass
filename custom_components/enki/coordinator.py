@@ -18,7 +18,13 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import EnkiAPI
-from .const import CONF_REFRESH_TOKEN, DOMAIN, LOGGER
+from .const import (
+    CONF_ENABLE_CLOUD_PUSH,
+    CONF_REFRESH_TOKEN,
+    DEFAULT_ENABLE_CLOUD_PUSH,
+    DOMAIN,
+    LOGGER,
+)
 from .domain.models import EnkiDevice
 from .exceptions import EnkiAuthError, EnkiConnectionError
 from .migration import resolve_scan_interval
@@ -273,6 +279,9 @@ class EnkiCoordinator(DataUpdateCoordinator[list[EnkiDevice]]):
         the integration on polling rather than failing setup.
         """
         if self._cloud_push is not None:
+            return
+        if not self.config_entry.options.get(CONF_ENABLE_CLOUD_PUSH, DEFAULT_ENABLE_CLOUD_PUSH):
+            LOGGER.debug("Enki cloud push disabled in options; staying on polling")
             return
         from .api.cloud_push import EnkiCloudPush
 

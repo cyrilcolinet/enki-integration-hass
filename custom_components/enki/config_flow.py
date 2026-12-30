@@ -36,10 +36,12 @@ from .api.auth import (
 )
 from .const import (
     CONF_AUTH_PROVIDER,
+    CONF_ENABLE_CLOUD_PUSH,
     CONF_REFRESH_TOKEN,
     CONF_SCAN_INTERVAL,
     CONF_TELEMETRY,
     CONF_TELEMETRY_ONBOARDING,
+    DEFAULT_ENABLE_CLOUD_PUSH,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     LOGGER,
@@ -391,6 +393,7 @@ class EnkiOptionsFlow(OptionsFlow):
                 **dict(self._config_entry.options),
                 CONF_SCAN_INTERVAL: user_input[CONF_SCAN_INTERVAL],
                 CONF_TELEMETRY: user_input[CONF_TELEMETRY],
+                CONF_ENABLE_CLOUD_PUSH: user_input[CONF_ENABLE_CLOUD_PUSH],
             }
             return self.async_create_entry(title="", data=options)
 
@@ -399,6 +402,10 @@ class EnkiOptionsFlow(OptionsFlow):
             DEFAULT_SCAN_INTERVAL,
         )
         current_telemetry = self._config_entry.options.get(CONF_TELEMETRY, False)
+        current_cloud_push = self._config_entry.options.get(
+            CONF_ENABLE_CLOUD_PUSH,
+            DEFAULT_ENABLE_CLOUD_PUSH,
+        )
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
@@ -418,6 +425,10 @@ class EnkiOptionsFlow(OptionsFlow):
                     vol.Required(
                         CONF_TELEMETRY,
                         default=current_telemetry,
+                    ): selector.BooleanSelector(),
+                    vol.Required(
+                        CONF_ENABLE_CLOUD_PUSH,
+                        default=current_cloud_push,
                     ): selector.BooleanSelector(),
                 }
             ),
