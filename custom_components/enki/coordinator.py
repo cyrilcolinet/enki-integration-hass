@@ -9,7 +9,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from copy import deepcopy
 from datetime import timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
@@ -24,6 +24,9 @@ from .exceptions import EnkiAuthError, EnkiConnectionError
 from .migration import resolve_scan_interval
 from .notifications import EnkiNotifier, notify_for_connection_error
 from .telemetry import EnkiTelemetryReporter
+
+if TYPE_CHECKING:
+    from .api.cloud_push import EnkiCloudPush, NodeStateChange
 
 # How long an optimistic value stays authoritative against the cloud. The Enki
 # cloud can take ~30 s to reflect a command, so a poll inside that window still
@@ -93,6 +96,7 @@ class EnkiCoordinator(DataUpdateCoordinator[list[EnkiDevice]]):
         # a data-only rewrite, a rotated refresh token, is not read as a settings
         # change that needs the integration reloaded (#325).
         self._known_options = dict(config_entry.options)
+        self._cloud_push: EnkiCloudPush | None = None
         self._notifier = EnkiNotifier(hass, config_entry)
         self._telemetry = EnkiTelemetryReporter(hass, config_entry, self)
         scan_interval = resolve_scan_interval(config_entry)
@@ -203,10 +207,103 @@ class EnkiCoordinator(DataUpdateCoordinator[list[EnkiDevice]]):
         self.hass.async_create_task(self.async_request_refresh())
 
     def _notify(self) -> None:
-        """Push cached state to entities unless a batch is coalescing writes."""
+        """Push cached state to entities unless a batch is coalescing writes.
+
+        Uses ``async_update_listeners`` rather than ``async_set_updated_data``:
+        the latter also reschedules the poll timer, so a device pushing state
+        faster than the scan interval would keep starving the fallback poll that
+        carries the alarm, scenarios and token persistence (#418). The data list
+        is mutated in place, so entities already see the new values.
+        """
         if self._suspend_notify or self.data is None:
             return
-        self.async_set_updated_data(self.data)
+        self.async_update_listeners()
+
+    def apply_push_event(self, event: NodeStateChange) -> bool:
+        """Fold a broker NodeStateChangeEvent into cached state (#418).
+
+        Runs on the event loop. Writes the pushed value through the same
+        optimistic-override path a command uses, so the next (lagging) poll does
+        not revert it, and routes to electrical endpoints for a multi-gang device
+        when the event names them. Returns True when something was applied.
+        """
+        from .api.cloud_push import (
+            coerce_push_value,
+            endpoint_state_keys,
+            flat_state_keys,
+            is_coercion_drop,
+        )
+
+        if event.value is None:
+            return False
+        device = self.get_device_by_node(event.node_id)
+        if device is None or self.data is None:
+            return False
+        value = coerce_push_value(event.key, event.value)
+        if is_coercion_drop(value):
+            LOGGER.debug("Enki push: value for %s could not be used, left to the poll", event.key)
+            return False
+
+        endpoint_keys = endpoint_state_keys(event.key)
+        if endpoint_keys:
+            known = device.reported.electrical_endpoint_ids()
+            targets = [endpoint for endpoint in event.endpoint_ids if endpoint in known]
+            with self.batch_updates():
+                if targets:
+                    for endpoint in targets:
+                        self.update_endpoint_power(event.node_id, endpoint, value)
+                else:
+                    for state_key in endpoint_keys:
+                        self.update_cached_value(event.node_id, state_key, value)
+            return True
+
+        flat_keys = flat_state_keys(event.key)
+        if not flat_keys:
+            LOGGER.debug("Enki push: no mapping for key %s, left to the poll", event.key)
+            return False
+        with self.batch_updates():
+            for state_key in flat_keys:
+                self.update_cached_value(event.node_id, state_key, value)
+        return True
+
+    async def async_start_cloud_push(self) -> None:
+        """Subscribe to the Enki broker so entities update on push (#418).
+
+        Best-effort: a broker that cannot be reached, or a missing paho, leaves
+        the integration on polling rather than failing setup.
+        """
+        if self._cloud_push is not None:
+            return
+        from .api.cloud_push import EnkiCloudPush
+
+        try:
+            home_ids = await self.api.async_list_homes()
+        except EnkiConnectionError as err:
+            LOGGER.debug("Enki cloud push not started, cannot list homes: %s", err)
+            return
+        if not home_ids:
+            return
+        push = EnkiCloudPush(
+            home_ids=home_ids,
+            credential_provider=self._cloud_push_credentials,
+            on_event=self.apply_push_event,
+            loop=self.hass.loop,
+        )
+        await push.async_start()
+        self._cloud_push = push
+
+    async def async_stop_cloud_push(self) -> None:
+        """Tear down the broker subscription on unload."""
+        if self._cloud_push is None:
+            return
+        await self._cloud_push.async_stop()
+        self._cloud_push = None
+
+    async def _cloud_push_credentials(self, home_id: str, *, force_refresh: bool) -> str:
+        """The MQTT password for a home: a fresh access token, rotation persisted."""
+        token = await self.api.async_access_token(force_refresh=force_refresh)
+        self._persist_rotated_refresh_token()
+        return token
 
     @contextmanager
     def optimistic(self, node_id: str) -> Iterator[None]:

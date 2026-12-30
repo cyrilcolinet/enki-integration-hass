@@ -169,7 +169,7 @@ def _bare_coordinator() -> EnkiCoordinator:
 def test_batch_updates_coalesces_refreshes_into_one() -> None:
     coordinator = _bare_coordinator()
     refreshes: list = []
-    coordinator.async_set_updated_data = lambda data: refreshes.append(data)
+    coordinator.async_update_listeners = lambda: refreshes.append(None)
 
     # Unbatched: every optimistic write notifies HA individually.
     coordinator.update_cached_value("node-cadix", "brightness", 0.5)

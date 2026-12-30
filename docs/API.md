@@ -222,6 +222,35 @@ A device that never reports back holds its value forever instead
 ([#203](https://github.com/cyrilcolinet/enki-integration-hass/issues/203)); expiring it would only
 turn the entity unknown until the next command.
 
+## Real-time cloud push (MQTT)
+
+Polling shows a change up to a scan interval late. The Enki app avoids that by keeping a live MQTT
+connection to a cloud broker, and this integration subscribes to the same one
+([#418](https://github.com/cyrilcolinet/enki-integration-hass/issues/418)). Polling stays on as the
+slow fallback for reconnects and for the state that has no push (alarm, cameras, videophone,
+scenarios, firmware).
+
+| Item | Value |
+|------|-------|
+| Broker | `mobile-broker.iot.leroymerlin.fr:8883` (TLS) |
+| Keep-alive | 45 s |
+| Username | the `homeId` (one connection per home) |
+| Password | the REST access token, refreshed before every (re)connect |
+| Topic | `home/<homeId>` |
+
+Messages are `MqttPayload` JSON; a `type` of `NodeStateChangeEvent` carries `nodeId`, `key` (the
+referentiel `check_*` capability, e.g. `check_pilot_wire_state`) and a string `value`.
+`custom_components/enki/api/cloud_push.py` decodes them and maps each `key` onto the same state key
+the REST poll writes (from `capability_routing.py` and the bespoke reads), so entities update on
+push. The pushed value is held like an optimistic write so the next lagging poll cannot revert it;
+when the event names `endpointIds` that match a node's electrical endpoints, it routes to those
+(multi-gang), otherwise it writes the flat key.
+
+The access token is the MQTT password, so a reconnect refreshes it through the REST layer's own
+(lock-serialised) refresh path rather than resending the stale one; a credential the broker refuses
+forces a refresh before the next attempt, and a token the realm rejects outright stops the push and
+lets the poll raise Home Assistant's reauthentication.
+
 ## Operational notifications
 
 Home Assistant raises **repair issues** (Settings → Repairs, French or English) when:

@@ -32,7 +32,7 @@ from ..domain.security import (
     security_id_from_tile,
 )
 from ..domain.videophone import parse_videophone_events, parse_videophone_state
-from ..exceptions import EnkiApiNotFoundError, EnkiConnectionError
+from ..exceptions import EnkiApiNotFoundError, EnkiAuthError, EnkiConnectionError
 from ..lib.bff import parse_bff_power
 from ..lib.conversion import (
     direction_to_enki_rotation,
@@ -120,6 +120,26 @@ class EnkiAPI:
         """Ensure a valid OAuth token (refresh, then password grant)."""
         http = await self._get_http()
         await http.ensure_token()
+
+    async def async_list_homes(self) -> list[str]:
+        """Home ids on the account, for the cloud-push MQTT subscriptions (#418)."""
+        http = await self._get_http()
+        return await http.get_homes()
+
+    async def async_access_token(self, *, force_refresh: bool = False) -> str:
+        """A valid access token, which is also the cloud-push MQTT password (#418).
+
+        ``force_refresh`` discards the cached token first, for an MQTT reconnect
+        that the broker refused: the token it rejected must not be sent again.
+        """
+        http = await self._get_http()
+        if force_refresh:
+            self._auth.invalidate()
+        await http.ensure_token()
+        token = self._auth.access_token
+        if token is None:
+            raise EnkiAuthError("No access token after refresh")
+        return token
 
     async def _get_http(self) -> EnkiHttpClient:
         if self._session is None or self._session.closed:

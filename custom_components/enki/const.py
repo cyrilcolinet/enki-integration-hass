@@ -38,6 +38,14 @@ ENKI_BASE_URL = "https://enki.api.devportal.adeo.cloud"
 ENKI_APP_VERSION = "2.26.3"
 ENKI_USER_AGENT = f"Enki/{ENKI_APP_VERSION} (iPhone; iOS 18.0; Scale/3.00) Enki"
 
+# Enki cloud MQTT broker for real-time node state (#418). Confirmed from the app
+# 2.26.3: TLS, 45 s keep-alive, the MQTT username is the homeId and the password
+# is the REST access token, and the client subscribes to home/<homeId>.
+ENKI_MQTT_HOST = "mobile-broker.iot.leroymerlin.fr"
+ENKI_MQTT_PORT = 8883
+ENKI_MQTT_KEEPALIVE = 45
+ENKI_MQTT_TOPIC = "home/{home_id}"
+
 
 FAN_ENDPOINT = 1
 LIGHT_ENDPOINT = 2
