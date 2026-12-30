@@ -65,17 +65,18 @@ a tag cut off a feature branch never triggers a stable release.
 Mechanic:
 
 1. On the feature branch, set `manifest.json` `version` to a beta string — PEP 440 `b` form, e.g.
-   `1.43.0b1` (hassfest accepts it; AwesomeVersion orders it `1.42.0 < 1.43.0b1 < 1.43.0`). Keep the
+   `2.0.0b1` (hassfest accepts it; AwesomeVersion orders it `1.42.0 < 2.0.0b1 < 2.0.0`). Keep the
    `beta` label on the PR. **Leave the PR open**: merging to `main` lets release-please cut a stable.
 2. **Leave `.release-please-manifest.json` at the last stable** (`1.42.0`). That value, not the tag,
-   is what the next stable calculation uses.
+   is what the next stable calculation uses; the jump to `2.0.0` is forced by the `Release-As` footer
+   below, not by this file.
 3. The maintainer cuts the pre-release in one gesture (tag = manifest version, no `v` prefix, so it
    sorts apart from the `vX.Y.Z` stable tags and stays clear of release-please's `v*` pattern):
 
    ```bash
-   gh release create 1.43.0b1 --prerelease --target feat/mqtt-cloud-push \
-     --title "1.43.0b1" \
-     --notes "Beta of the MQTT cloud-push channel (#418): real-time node state over the Enki broker, polling kept as fallback. Install via HACS after enabling \"Show beta versions\" on the Enki repo, then restart Home Assistant. Feedback on #418."
+   gh release create 2.0.0b1 --prerelease --target feat/mqtt-cloud-push \
+     --title "2.0.0b1" \
+     --notes "Beta of the MQTT cloud-push channel (#418): real-time node state over the Enki broker, polling kept as fallback, with an on/off option to stay on polling. Install via HACS after enabling \"Show beta versions\" on the Enki repo, then restart Home Assistant. Feedback on #418."
    ```
 
    No `enki.zip` is needed: with no `zip_release`/`filename` in `hacs.json`, HACS installs an
@@ -85,9 +86,12 @@ Mechanic:
 
 4. Testers install it in HACS only after enabling **Show beta versions** on the Enki repo (repo
    3-dot menu); both the GitHub pre-release flag and that toggle are required, or HACS offers stable.
-5. **Graduation to stable:** merge the PR to `main` as a normal `feat:`. release-please then opens its
-   release PR, bumps to `1.43.0`, and overwrites `manifest.json` `version` (`b1` → `1.43.0`) — the
-   normal stable flow above takes over.
+5. **Graduation to stable (forced to `2.0.0`):** the branch carries a `Release-As: 2.0.0` footer on one
+   of its commits. Merging the PR to `main` makes release-please honour that footer and open a release
+   PR for **exactly `2.0.0`** — not the `1.43.0` minor the `feat:` commits would otherwise compute.
+   Merging that release PR tags `v2.0.0`, overwrites `manifest.json` `version` (`2.0.0b1` → `2.0.0`),
+   and the normal stable flow above takes over. The `Release-As` footer is a one-off; later releases
+   resume normal semver from `2.0.0`.
 
 ## Manual zip re-upload
 

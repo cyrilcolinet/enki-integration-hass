@@ -110,7 +110,7 @@ Betas are published as GitHub pre-releases. To install one:
 
 1. **HACS** → **Enki** → **⋮** → **Redownload**
 2. Turn on **Show beta versions**
-3. Pick the beta version (for example `1.43.0b1`) → **Download** → restart Home Assistant
+3. Pick the beta version (for example `2.0.0b1`) → **Download** → restart Home Assistant
 
 Switch back the same way, with **Show beta versions** off, to return to the latest stable.
 </details>
