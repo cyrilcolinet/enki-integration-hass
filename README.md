@@ -54,6 +54,7 @@ assistants.
 - **Sensors**: motion, opening, temperature, humidity, water leak, battery, solar production
 - **Energy**: what a plug or a water heater has used this month, ready for the Energy dashboard
 - **Scenes**: run the scenes you created in the Enki app
+- **Real-time updates**: changes appear the moment they happen, pushed over Enki's cloud (MQTT), with the periodic refresh kept as a fallback
 - **Any Enki account**: email and password, or signed in with **Google** or **Apple**, both confirmed on real accounts
 
 The full list, device by device, is in [supported devices](docs/SUPPORTED_DEVICES.md).
@@ -102,6 +103,18 @@ A new entry can take a while to reach every HACS instance. In the meantime:
 3. Search **Enki** → **Download** → restart Home Assistant
 </details>
 
+<details>
+<summary>Try a beta (pre-release)?</summary>
+
+Betas are published as GitHub pre-releases. To install one:
+
+1. **HACS** → **Enki** → **⋮** → **Redownload**
+2. Turn on **Show beta versions**
+3. Pick the beta version (for example `1.43.0b1`) → **Download** → restart Home Assistant
+
+Switch back the same way, with **Show beta versions** off, to return to the latest stable.
+</details>
+
 ### By hand
 
 Download a [release](https://github.com/cyrilcolinet/enki-integration-hass/releases), copy the `custom_components/enki/` folder into your `config/custom_components/` folder, restart Home Assistant, then add the integration from **Settings → Devices & services**.
@@ -112,6 +125,7 @@ Coming from [CyrilP/hass-enki-component](https://github.com/CyrilP/hass-enki-com
 
 **Settings** → **Devices & services** → **Enki** → **Configure**
 
+- **Real-time updates**: on by default. Enki pushes device changes over MQTT the moment they happen, with the refresh interval below as a fallback. Turn it off to rely on polling only
 - **Refresh interval**: how often Home Assistant asks Enki for news, every 30 seconds by default
 - **Telemetry**: off unless you turn it on. It offers a pre-filled GitHub link when an unknown device shows up; nothing leaves your home until you click
 - **Reconfigure**: change the email or password
