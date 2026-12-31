@@ -46,7 +46,7 @@ class EnkiDeviceState:
 
     @property
     def fan_speed(self) -> int | None:
-        value = self._data.get("fan_speed")
+        value = as_float(self._data.get("fan_speed"))
         return int(value) if value is not None else None
 
     airflow_mode = _str_field("airflow_mode")
