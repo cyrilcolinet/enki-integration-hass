@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.0.0](https://github.com/cyrilcolinet/enki-integration-hass/compare/v1.42.0...v2.0.0) (2027-01-01)
+
+
+### Features
+
+* **api:** log the dashboard shape on discovery ([f4fb5fe](https://github.com/cyrilcolinet/enki-integration-hass/commit/f4fb5fec48b427b40493ecd7ed9d42f1ded87cef))
+* **api:** push node state over the Enki MQTT broker ([59a2d95](https://github.com/cyrilcolinet/enki-integration-hass/commit/59a2d952d5cc27e372611ea05fd39c40f7cb7078)), refs [#418](https://github.com/cyrilcolinet/enki-integration-hass/issues/418)
+* **config:** add a cloud-push on/off option ([cc1e501](https://github.com/cyrilcolinet/enki-integration-hass/commit/cc1e50119268145a50b5f4147659730517ac93d2)), refs [#418](https://github.com/cyrilcolinet/enki-integration-hass/issues/418)
+
+
+### Bug Fixes
+
+* **domain:** coerce string fan_speed from the MQTT push ([7497d69](https://github.com/cyrilcolinet/enki-integration-hass/commit/7497d69988933c30d4762df54bc6c81db850cc2c))
+
+
+### Miscellaneous
+
+* **release:** set 2.0.0b1 and force 2.0.0 graduation ([4b4f744](https://github.com/cyrilcolinet/enki-integration-hass/commit/4b4f74424216ebcf5d0aa6884cc0a0e7d94090ed))
+
 ## [1.42.0](https://github.com/cyrilcolinet/enki-integration-hass/compare/v1.41.0...v1.42.0) (2026-12-28)
 
 
